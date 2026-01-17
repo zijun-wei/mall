@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mall.charging.mapper.BillingRuleMapper">
+
+    <resultMap id="BaseResultMap" type="com.mall.charging.entity.BillingRule">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="rule_name" property="ruleName" jdbcType="VARCHAR"/>
+        <result column="rule_type" property="ruleType" jdbcType="VARCHAR"/>
+        <result column="rule_value" property="ruleValue" jdbcType="DECIMAL"/>
+        <result column="min_amount" property="minAmount" jdbcType="DECIMAL"/>
+        <result column="max_amount" property="maxAmount" jdbcType="DECIMAL"/>
+        <result column="enabled" property="enabled" jdbcType="INTEGER"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, rule_name, rule_type, rule_value, min_amount, max_amount, enabled, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.mall.charging.entity.BillingRule" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO billing_rule (rule_name, rule_type, rule_value, min_amount, max_amount, enabled, create_time, update_time)
+        VALUES (#{ruleName}, #{ruleType}, #{ruleValue}, #{minAmount}, #{maxAmount}, #{enabled}, NOW(), NOW())
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM billing_rule
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectEnabledRules" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM billing_rule
+        WHERE enabled = 1
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectEnabledRulesByType" parameterType="java.lang.String" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM billing_rule
+        WHERE enabled = 1 AND rule_type = #{ruleType}
+        ORDER BY create_time DESC
+    </select>
+
+    <update id="update" parameterType="com.mall.charging.entity.BillingRule">
+        UPDATE billing_rule
+        SET rule_name = #{ruleName},
+            rule_type = #{ruleType},
+            rule_value = #{ruleValue},
+            min_amount = #{minAmount},
+            max_amount = #{maxAmount},
+            enabled = #{enabled},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM billing_rule WHERE id = #{id}
+    </delete>
+
+</mapper>

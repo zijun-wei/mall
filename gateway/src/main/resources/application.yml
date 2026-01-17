@@ -1,0 +1,68 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:public}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+    gateway:
+      discovery:
+        locator:
+          enabled: true  # 启用服务发现
+          lower-case-service-id: true  # 服务名小写
+      routes:
+        # 计费服务路由
+        - id: charging-service
+          uri: lb://charging-service  # lb表示负载均衡
+          predicates:
+            - Path=/api/billing/**
+          filters:
+            - StripPrefix=0  # 不剥离前缀
+            # 限流配置（需要Redis支持，当前已注释）
+            # - name: RequestRateLimiter
+            #   args:
+            #     redis-rate-limiter.replenishRate: 10  # 每秒允许的请求数
+            #     redis-rate-limiter.burstCapacity: 20  # 令牌桶容量
+            #     key-resolver: "#{@ipKeyResolver}"  # 限流策略
+        # 健康检查路由
+        - id: charging-health
+          uri: lb://charging-service
+          predicates:
+            - Path=/health/**
+          filters:
+            - StripPrefix=0
+      # 全局跨域配置
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins: "*"
+            allowed-methods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowed-headers: "*"
+            allow-credentials: true
+            max-age: 3600
+
+# 管理端点配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always
+
+# 日志配置
+logging:
+  level:
+    org.springframework.cloud.gateway: debug
+    com.mall.gateway: info

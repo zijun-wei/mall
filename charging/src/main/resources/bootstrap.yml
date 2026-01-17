@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: charging-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:public}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:public}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        file-extension: yaml
+        shared-configs:
+          - data-id: charging-service-common.yaml
+            group: DEFAULT_GROUP
+            refresh: true
+          - data-id: charging-service-db.yaml
+            group: DEFAULT_GROUP
+            refresh: true
+        extension-configs:
+          - data-id: charging-service-ext.yaml
+            group: DEFAULT_GROUP
+            refresh: true
