@@ -16,6 +16,7 @@
     <modules>
         <module>charging</module>
         <module>gateway</module>
+        <module>jenkins-service</module>
     </modules>
 
     <properties>
